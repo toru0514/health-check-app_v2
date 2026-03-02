@@ -1,16 +1,16 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import axios from 'axios'
-import useQuery from '../hooks/useQuery'
-import { useFormState } from '../hooks/useFormState'
-import { useHealthRecords } from '../hooks/useHealthRecords'
-import { useHealthSubmit } from '../hooks/useHealthSubmit'
-import { useInitializeHealthForm } from '../hooks/useInitializeHealthForm'
-import { HealthForm } from '../components/HealthForm'
-import { TodayRecordTable } from '../components/TodayRecordTable'
-import { TaskNotification } from '../components/task/TaskNotification'
-import { LinkSection } from '../components/LinkSection'
-import { MainBulletinCard } from '../components/bulletin/MainBulletinCard'
+import useQuery from '../../../shared/hooks/useQuery'
+import { useFormState } from '../../health/hooks/useFormState'
+import { useHealthRecords } from '../../health/hooks/useHealthRecords'
+import { useHealthSubmit } from '../../health/hooks/useHealthSubmit'
+import { useInitializeHealthForm } from '../../health/hooks/useInitializeHealthForm'
+import { HealthForm } from '../../health/components/HealthForm'
+import { TodayRecordTable } from '../../health/components/TodayRecordTable'
+import { TaskNotification } from '../../tasks/components/TaskNotification'
+import { LinkSection } from '../../links/components/LinkSection'
+import { MainBulletinCard } from '../../bulletin/components/MainBulletinCard'
 
 const API = process.env.REACT_APP_API_URL
 
@@ -64,7 +64,6 @@ export const MainPage = ({ onOpenNameList }) => {
       {nameFromQuery ? (
         <>
           <div style={{ display: 'flex', alignItems: 'flex-start', gap: '32px', marginBottom: '24px' }}>
-            {/* 左：HealthForm（体調〜朝食まで） */}
             <div style={{ flex: 1 }}>
               <HealthForm
                 {...form}
@@ -76,7 +75,6 @@ export const MainPage = ({ onOpenNameList }) => {
               />
             </div>
 
-            {/* 右：掲示板（未読） */}
             <div style={{ flex: 1 }}>
               {bulletins.length > 0 && (
                 <div>
@@ -107,10 +105,7 @@ export const MainPage = ({ onOpenNameList }) => {
                 </div>
               )}
             </div>
-
-
           </div>
-
 
           <TaskNotification nameFromQuery={nameFromQuery} />
 

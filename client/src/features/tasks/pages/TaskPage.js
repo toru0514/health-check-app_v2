@@ -1,16 +1,15 @@
-// src/pages/TaskPage.js
 import React, { useEffect, useState } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import axios from "axios";
 
-import { TaskForm } from "../components/task/TaskForm";
-import { TaskList } from "../components/task/TaskList";
-import { TaskFilterButtons } from "../components/task/TaskFilterButtons";
+import { TaskForm } from "../components/TaskForm";
+import { TaskList } from "../components/TaskList";
+import { TaskFilterButtons } from "../components/TaskFilterButtons";
 
-import { useTasks } from "../hooks/task/useTasks";
-import { useTaskForm } from "../hooks/task/useTaskForm";
-import { useEditTaskForm } from "../hooks/task/useEditTaskForm";
-import { useAddTaskSubmit } from "../hooks/task/useAddTaskSubmit";
+import { useTasks } from "../hooks/useTasks";
+import { useTaskForm } from "../hooks/useTaskForm";
+import { useEditTaskForm } from "../hooks/useEditTaskForm";
+import { useAddTaskSubmit } from "../hooks/useAddTaskSubmit";
 
 const API = process.env.REACT_APP_API_URL;
 
@@ -71,9 +70,8 @@ export const TaskPage = () => {
         return !task.isCompleted && startDate <= todayOnly;
     });
 
-    // 初回ロード：タスクとメンバー名を取得
     useEffect(() => {
-        fetchTasks(); // ← useCallback で安定化済み
+        fetchTasks();
         axios
             .get(`${API}/api/names`)
             .then((res) => setNames(res.data.map((n) => n.name)))

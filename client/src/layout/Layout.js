@@ -1,4 +1,4 @@
-// src/components/Layout.js
+// src/layout/Layout.js
 import { Link, Outlet, useLocation } from 'react-router-dom'
 import { useState, useEffect, useCallback } from 'react'
 import './Layout.css'
@@ -49,7 +49,6 @@ export function Layout() {
                         </h2>
 
                         <ul className="menu-section">
-                            {/* ▼ 「ホーム」の上に分離したコンポーネントを配置 */}
                             <li><UserQuickLink apiBase={API} /></li>
 
                             <li><Link to="/">📋ホーム</Link></li>

@@ -1,12 +1,12 @@
 import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 
-import { useBulletins } from '../hooks/bulletin/useBulletins';
-import { useEditBulletinForm } from '../hooks/bulletin/useEditBulletinForm';
-import { useMemberNames } from '../hooks/useMemberNames';
+import { useBulletins } from '../hooks/useBulletins';
+import { useEditBulletinForm } from '../hooks/useEditBulletinForm';
+import { useMemberNames } from '../../members/hooks/useMemberNames';
 
-import { BulletinForm } from '../components/bulletin/BulletinForm';
-import { BulletinList } from '../components/bulletin/BulletinList';
+import { BulletinForm } from '../components/BulletinForm';
+import { BulletinList } from '../components/BulletinList';
 
 export const BulletinPage = () => {
   const navigate = useNavigate();
@@ -28,12 +28,10 @@ export const BulletinPage = () => {
     handleCancelEdit,
   } = useEditBulletinForm(fetchBulletins);
 
-
   useEffect(() => {
     fetchBulletins();
   }, [fetchBulletins]);
 
-  // 確認状態の更新
   const handleMarkAsRead = async (id, name, checked) => {
     await updateCheckStatus(id, name, checked);
   };
@@ -50,10 +48,8 @@ export const BulletinPage = () => {
 
       <h2>📢 掲示板</h2>
 
-      {/* 掲示を投稿 */}
       <BulletinForm names={names} onPost={fetchBulletins} />
 
-      {/* 掲示リスト */}
       <BulletinList
         bulletins={bulletins}
         names={names}
