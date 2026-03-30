@@ -1,0 +1,29 @@
+/* Utility Classes */
+
+/* Flexbox */
+.flex-row { display: flex; flex-direction: row; }
+.flex-col { display: flex; flex-direction: column; }
+.items-center { align-items: center; }
+.items-start { align-items: flex-start; }
+.justify-between { justify-content: space-between; }
+
+/* Gap */
+.gap-xs { gap: var(--space-xs); }
+.gap-sm { gap: var(--space-sm); }
+.gap-md { gap: var(--space-md); }
+.gap-lg { gap: var(--space-lg); }
+.gap-xl { gap: var(--space-xl); }
+
+/* Text colors */
+.text-danger { color: var(--color-danger); }
+.text-warning { color: var(--color-warning); }
+.text-success { color: var(--color-success); }
+.text-muted { color: var(--color-text-secondary); }
+
+/* Background */
+.bg-muted { background-color: var(--color-bg-muted); }
+.bg-surface { background-color: var(--color-bg-surface); }
+
+/* Task due date indicators */
+.text-overdue { color: var(--color-danger); font-weight: bold; }
+.text-due-soon { color: var(--color-warning); font-weight: 600; }

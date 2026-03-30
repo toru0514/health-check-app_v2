@@ -38,7 +38,8 @@ export const BulletinForm = ({ names, onPost }) => {
   return (
     <form
       onSubmit={handleSubmit}
-      style={{ display: 'flex', flexDirection: 'column', gap: '10px', marginBottom: '30px' }}
+      className="flex-col gap-sm"
+      style={{ marginBottom: '30px' }}
     >
       <h3>📢 新しい掲示を投稿</h3>
 
@@ -61,8 +62,7 @@ export const BulletinForm = ({ names, onPost }) => {
         style={{ width: '30%' }}
       />
 
-      {/* 📅 掲載期限ラベル付き日付入力 */}
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+      <div className="flex-col" style={{ gap: '4px' }}>
         <label htmlFor="visibleUntil"><strong>📅 掲載期限（日付）</strong></label>
         <input
           type="date"
@@ -77,25 +77,22 @@ export const BulletinForm = ({ names, onPost }) => {
 
 
       {files.length > 0 && (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '5px', width: '30%' }}>
+        <div className="flex-col" style={{ gap: '5px', width: '30%' }}>
           {files.map((f, i) => (
             <div
               key={i}
+              className="flex-row items-center justify-between"
               style={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                backgroundColor: '#f9f9f9',
+                backgroundColor: 'var(--color-bg-base)',
                 padding: '4px 8px',
-                borderRadius: '4px',
+                borderRadius: 'var(--radius-sm)',
               }}
             >
               <span>📎 {f.name}</span>
               <button
                 type="button"
-                className="btn"
+                className="btn btn-secondary btn-sm"
                 onClick={() => handleFileDelete(i)}
-                style={{ backgroundColor: '#e5e7eb', color: '#000', padding: '2px 8px' }}
               >
                 ❌
               </button>
@@ -104,8 +101,7 @@ export const BulletinForm = ({ names, onPost }) => {
         </div>
       )}
 
-      {/* 📎 添付ファイル */}
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+      <div className="flex-col" style={{ gap: '4px' }}>
         <label htmlFor="file"><strong>📎 添付ファイル</strong></label>
         <input
           type="file"
@@ -119,19 +115,13 @@ export const BulletinForm = ({ names, onPost }) => {
 
       <div>
         <label><strong>👤 投稿者</strong></label>
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginTop: '4px', marginBottom: '8px' }}>
+        <div className="flex-row" style={{ flexWrap: 'wrap', gap: '8px', marginTop: '4px', marginBottom: '8px' }}>
           {names.map((name) => (
             <button
               type="button"
               key={name}
               onClick={() => setPostedBy(name)}
-              style={{
-                backgroundColor: postedBy === name ? '#007bff' : '#f0f0f0',
-                color: postedBy === name ? '#fff' : '#000',
-                padding: '4px 10px',
-                border: '1px solid #ccc',
-                borderRadius: '4px',
-              }}
+              className={postedBy === name ? 'btn btn-primary btn-sm' : 'btn btn-ghost btn-sm'}
             >
               {name}
             </button>

@@ -4,10 +4,46 @@ export const MainBulletinCard = ({ bulletin, userName, onMarkAsRead }) => {
   const navigate = useNavigate();
   const MAX_LENGTH = 200;
 
-  const isLong = bulletin.description.length > MAX_LENGTH;
-  const previewText = isLong
-    ? bulletin.description.slice(0, MAX_LENGTH) + '…'
-    : bulletin.description;
+  const urlRegex = /(https?:\/\/[^\s]+)/g;
+
+  const buildPreviewParts = (text, maxLength) => {
+    const parts = text.split(urlRegex);
+    const preview = [];
+    let length = 0;
+    let truncated = false;
+
+    for (const part of parts) {
+      const isUrl = /^https?:\/\//.test(part);
+      if (length >= maxLength) {
+        truncated = true;
+        break;
+      }
+
+      if (isUrl) {
+        preview.push(part);
+        length += part.length;
+        continue;
+      }
+
+      const remaining = maxLength - length;
+      if (part.length <= remaining) {
+        preview.push(part);
+        length += part.length;
+      } else {
+        preview.push(part.slice(0, remaining));
+        length += remaining;
+        truncated = true;
+        break;
+      }
+    }
+
+    if (!truncated && length < text.length) truncated = true;
+    if (truncated) preview.push('…');
+    return preview;
+  };
+
+  const previewParts = buildPreviewParts(bulletin.description, MAX_LENGTH);
+  const isLong = previewParts.join('') !== bulletin.description;
 
   const handleClick = () => {
     onMarkAsRead(bulletin._id, userName, true);
@@ -26,16 +62,15 @@ export const MainBulletinCard = ({ bulletin, userName, onMarkAsRead }) => {
     }
   };
 
-  const linkify = (text) => {
-    const urlRegex = /(https?:\/\/[^\s]+)/g;
-    return text.split(urlRegex).map((part, i) =>
-      urlRegex.test(part) ? (
+  const linkify = (parts) => {
+    return parts.map((part, i) =>
+      /^https?:\/\//.test(part) ? (
         <a
           key={i}
           href={part}
           target="_blank"
           rel="noopener noreferrer"
-          style={{ color: 'blue', wordBreak: 'break-word' }}
+          style={{ color: 'var(--color-primary)', wordBreak: 'break-word' }}
         >
           {shortenUrl(part)}
         </a>
@@ -48,29 +83,31 @@ export const MainBulletinCard = ({ bulletin, userName, onMarkAsRead }) => {
   return (
     <div
       style={{
-        border: '1px solid #ccc',
+        border: '1px solid var(--color-border)',
         padding: 12,
         marginBottom: 16,
-        backgroundColor: '#f9f9f9',
-        borderRadius: 8,
+        backgroundColor: 'var(--color-bg-surface)',
+        borderRadius: 'var(--radius-md)',
         minHeight: 150,
         display: 'flex',
         flexDirection: 'column',
         justifyContent: 'space-between',
         wordBreak: 'break-word',
         overflowWrap: 'break-word',
+        color: 'var(--color-text-primary)',
       }}
     >
       <h4 style={{ marginBottom: 8 }}>{bulletin.title}</h4>
 
       <p style={{ whiteSpace: 'pre-wrap', marginBottom: 8 }}>
-        {linkify(previewText)}
+        {linkify(previewParts)}
       </p>
 
       {isLong && (
         <button
+          className="btn btn-ghost btn-sm"
           onClick={handleDetailClick}
-          style={{ fontSize: '0.85rem', marginBottom: 8, alignSelf: 'flex-start' }}
+          style={{ marginBottom: 8, alignSelf: 'flex-start' }}
         >
           📄 詳細表示
         </button>
@@ -91,7 +128,7 @@ export const MainBulletinCard = ({ bulletin, userName, onMarkAsRead }) => {
         </div>
       )}
 
-      <button onClick={handleClick} style={{ marginTop: 'auto' }}>
+      <button className="btn btn-sm" onClick={handleClick} style={{ marginTop: 'auto' }}>
         👀見た
       </button>
     </div>

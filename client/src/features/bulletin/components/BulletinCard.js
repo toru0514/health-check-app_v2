@@ -36,7 +36,7 @@ export const BulletinCard = ({
           href={part}
           target="_blank"
           rel="noopener noreferrer"
-          style={{ color: "blue", wordBreak: "break-word" }}
+          style={{ color: "var(--color-primary)", wordBreak: "break-word" }}
         >
           {shortenUrl(part)}
         </a>
@@ -51,15 +51,13 @@ export const BulletinCard = ({
     return (
       <form
         onSubmit={onEditSubmit}
+        className="flex-col gap-sm"
         style={{
-          border: "1px solid #aaa",
+          border: "1px solid var(--color-border-strong)",
           padding: 12,
-          borderRadius: 8,
-          backgroundColor: "#f9f9f9",
-          display: "flex",
-          flexDirection: "column",
-          gap: "10px",
-          minWidth: 0, // 折り返し有効化
+          borderRadius: 'var(--radius-md)',
+          backgroundColor: "var(--color-bg-base)",
+          minWidth: 0,
         }}
       >
         <input
@@ -92,11 +90,11 @@ export const BulletinCard = ({
           required
         />
 
-        <div style={{ display: "flex", gap: "10px", marginTop: "auto" }}>
+        <div className="flex-row gap-sm" style={{ marginTop: "auto" }}>
           <button className="btn" type="submit">
             💾 保存
           </button>
-          <button className="btn" type="button" onClick={onCancelEdit}>
+          <button className="btn btn-ghost" type="button" onClick={onCancelEdit}>
             キャンセル
           </button>
         </div>
@@ -107,15 +105,16 @@ export const BulletinCard = ({
   return (
     <div
       style={{
-        border: "1px solid #ddd",
+        border: "1px solid var(--color-border)",
         padding: 12,
-        borderRadius: 8,
+        borderRadius: 'var(--radius-md)',
         display: "flex",
         flexDirection: "column",
         minHeight: "320px",
-        backgroundColor: "#fff",
-        minWidth: 0, // これが重要
-        wordBreak: "break-word", // 保険として全体に適用
+        backgroundColor: "var(--color-bg-surface)",
+        color: "var(--color-text-primary)",
+        minWidth: 0,
+        wordBreak: "break-word",
       }}
     >
       <h4>{bulletin.title}</h4>
@@ -160,7 +159,7 @@ export const BulletinCard = ({
           {names.map((name) => (
             <li
               key={name}
-              style={{ display: "flex", alignItems: "center", gap: 8 }}
+              className="flex-row items-center gap-sm"
             >
               <input
                 type="checkbox"
@@ -174,23 +173,17 @@ export const BulletinCard = ({
       </div>
 
       <div
-        style={{
-          marginTop: "auto",
-          display: "flex",
-          justifyContent: "flex-end",
-          gap: "10px",
-        }}
+        className="flex-row justify-between gap-sm"
+        style={{ marginTop: "auto" }}
       >
         <button
-          className="btn"
-          style={{ backgroundColor: "#bbb", color: "#555" }}
+          className="btn btn-secondary btn-sm"
           onClick={() => onEditClick(bulletin)}
         >
           ✏️ 編集
         </button>
         <button
-          className="btn"
-          style={{ backgroundColor: "#eee", color: "#555" }}
+          className="btn btn-ghost btn-sm"
           onClick={() => onDeleteClick(bulletin._id)}
         >
           🗑 削除

@@ -3,18 +3,31 @@ import axios from "axios";
 
 const API = process.env.REACT_APP_API_URL;
 
-export const useHealthRecords = (year, month) => {
+const shiftYearMonth = (year, month, delta) => {
+    const base = new Date(year, month - 1 + delta, 1);
+    return { year: base.getFullYear(), month: base.getMonth() + 1 };
+};
+
+export const useHealthRecords = (year, month, lookbackMonths = 0) => {
     const [records, setRecords] = useState([]);
     const [names, setNames] = useState([]);
 
     const fetchRecords = useCallback(async () => {
         try {
-            const res = await axios.get(`${API}/api/health?year=${year}&month=${month}`);
-            setRecords(res.data);
+            const targets = Array.from({ length: lookbackMonths + 1 }, (_, i) =>
+                shiftYearMonth(year, month, -i)
+            );
+            const responses = await Promise.all(
+                targets.map(({ year: y, month: m }) =>
+                    axios.get(`${API}/api/health?year=${y}&month=${m}`)
+                )
+            );
+            const merged = responses.flatMap((res) => res.data);
+            setRecords(merged);
         } catch (err) {
             console.error("健康チェックデータ取得エラー", err);
         }
-    }, [year, month]);
+    }, [year, month, lookbackMonths]);
 
     const fetchNames = useCallback(async () => {
         try {

@@ -25,6 +25,7 @@ export const TaskNotification = ({ nameFromQuery }) => {
           const start = new Date(task.startDate)
           start.setHours(0, 0, 0, 0)
           return (
+            !task.isCompleted &&
             !task.checkedBy?.[nameFromQuery] &&
             start <= now
           )
@@ -64,21 +65,27 @@ export const TaskNotification = ({ nameFromQuery }) => {
     }
   }, [nameFromQuery])
 
-  if (incompleteTaskCount.total === 0) return null
+  if (incompleteTaskCount.total === 0) {
+    return (
+      <div className="empty-state" style={{ textAlign: 'left', padding: '16px 0' }}>
+        ✅ 未完了のタスクはありません
+      </div>
+    )
+  }
 
   return (
     <div
       style={{
         marginTop: 20,
         padding: 16,
-        backgroundColor: '#fff3cd',
-        border: '1px solid #ffeeba',
-        borderRadius: 8,
+        backgroundColor: 'var(--color-bg-surface)',
+        border: '1px solid var(--color-warning)',
+        borderRadius: 'var(--radius-md)',
         maxWidth: '600px',
         margin: '20px 0',
       }}
     >
-      <p style={{ margin: 0, color: '#856404', lineHeight: 1.6 }}>
+      <p style={{ margin: 0, color: 'var(--color-text-primary)', lineHeight: 1.6 }}>
         ⚠️ {nameFromQuery} さんのタスク状況：
         <br />
         {incompleteTaskCount.dueTodayOrPast > 0 && (

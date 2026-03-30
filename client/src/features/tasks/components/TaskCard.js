@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useState } from 'react';
+import { ConfirmDialog } from '../../../components/ConfirmDialog';
 
 const API_URL = process.env.REACT_APP_API_URL;
 
@@ -27,6 +28,7 @@ export const TaskCard = ({
     onCompleteClick,
     filterName,
 }) => {
+    const [confirmDelete, setConfirmDelete] = useState(false);
     const due = new Date(task.dueDate);
     const start = new Date(task.startDate);
     const todayOnly = new Date(today);
@@ -39,21 +41,22 @@ export const TaskCard = ({
         <div
             style={{
                 width: "96%",
-                border: '1px solid #ccc',
+                border: `1px solid var(--color-border)`,
                 padding: 10,
-                borderRadius: 8,
+                borderRadius: 'var(--radius-md)',
                 minHeight: '320px',
                 display: 'flex',
                 flexDirection: 'column',
-                backgroundColor: task.isCompleted ? '#dcdcdc' : 'white',
+                backgroundColor: task.isCompleted ? 'var(--color-bg-muted)' : 'var(--color-bg-surface)',
                 wordBreak: "break-word",
                 whiteSpace: "pre-wrap",
+                color: 'var(--color-text-primary)',
             }}
         >
             {isEditing ? (
                 <form
                     onSubmit={onEditSubmit}
-                    style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}
+                    className="flex-col gap-sm"
                 >
                     <input name="title" value={editForm.title} onChange={onEditChange} placeholder="タイトル" />
                     <textarea name="description" value={editForm.description} onChange={onEditChange} rows={3} />
@@ -70,19 +73,14 @@ export const TaskCard = ({
                                             href={`${API_URL}${file.filePath}`}
                                             target="_blank"
                                             rel="noreferrer"
-                                            style={{ color: 'blue' }}
+                                            style={{ color: 'var(--color-primary)' }}
                                         >
                                             {file.fileName}
                                         </a>
                                         <button
                                             type="button"
-                                            className="btn"
-                                            style={{
-                                                marginLeft: 8,
-                                                backgroundColor: '#eee',
-                                                color: '#555',
-                                                fontSize: '0.75rem'
-                                            }}
+                                            className="btn btn-secondary btn-sm"
+                                            style={{ marginLeft: 8 }}
                                             onClick={() => onDeleteFileClick(task._id, file.fileName)}
                                         >
                                             🗑 削除
@@ -95,18 +93,18 @@ export const TaskCard = ({
 
                     <input type="file" name="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx" multiple />
 
-                    <div style={{ display: 'flex', gap: '10px', marginTop: 10 }}>
+                    <div className="flex-row gap-sm" style={{ marginTop: 10 }}>
                         <button className="btn" type="submit">💾 保存</button>
-                        <button className="btn" type="button" onClick={onCancelEdit}>キャンセル</button>
+                        <button className="btn btn-ghost" type="button" onClick={onCancelEdit}>キャンセル</button>
                     </div>
                 </form>
             ) : (
                 <>
-                    <h2 style={{ color: 'black' }}>{task.title}</h2>
+                    <h2 style={{ color: 'var(--color-text-primary)' }}>{task.title}</h2>
                     <div style={{ whiteSpace: "pre-wrap" }}>
                         {task.description.split(/(https?:\/\/[^\s]+)/g).map((part, i) =>
                             part.match(/^https?:\//) ? (
-                                <a key={i} href={part} target="_blank" rel="noreferrer" style={{ color: "blue" }}>
+                                <a key={i} href={part} target="_blank" rel="noreferrer" style={{ color: "var(--color-primary)" }}>
                                     {shortenUrl(part)}
                                 </a>
                             ) : (
@@ -114,14 +112,20 @@ export const TaskCard = ({
                             )
                         )}
                     </div>
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: 2, fontSize: '0.9rem', marginTop: 6 }}>
-                        <div style={{ display: 'flex' }}>
+                    <div className="flex-col" style={{ gap: 2, fontSize: '0.9rem', marginTop: 6 }}>
+                        <div className="flex-row">
                             <span style={{ width: 60, display: 'inline-block' }}>開始日:</span>
                             <span>{start.toLocaleDateString()}</span>
                         </div>
-                        <div style={{ display: 'flex' }}>
+                        <div className="flex-row">
                             <span style={{ width: 60, display: 'inline-block' }}>納期:</span>
                             <span>{due.toLocaleDateString()}</span>
+                            {diff <= 0 && (
+                                <span className="text-overdue" style={{ marginLeft: 8 }}>⚠️ 期限超過</span>
+                            )}
+                            {diff > 0 && diff <= 3 && (
+                                <span className="text-due-soon" style={{ marginLeft: 8 }}>あと{Math.ceil(diff)}日</span>
+                            )}
                         </div>
                     </div>
 
@@ -150,14 +154,14 @@ export const TaskCard = ({
                             <ul style={{ listStyleType: 'none', paddingLeft: 0 }}>
                                 {displayNames.map(name => {
                                     const checked = task.checkedBy?.[name] || false;
-                                    let nameColor = 'black';
+                                    let nameClass = '';
                                     if (!checked) {
-                                        if (diff <= 0) nameColor = 'red';
-                                        else if (diff <= 3) nameColor = 'orange';
+                                        if (diff <= 0) nameClass = 'text-overdue';
+                                        else if (diff <= 3) nameClass = 'text-due-soon';
                                     }
                                     return (
                                         <li key={name}>
-                                            <label style={{ color: nameColor, fontWeight: !checked ? 'bold' : 'normal' }}>
+                                            <label className={nameClass} style={{ fontWeight: !checked ? 'bold' : 'normal' }}>
                                                 <input
                                                     type="checkbox"
                                                     checked={checked}
@@ -175,24 +179,22 @@ export const TaskCard = ({
                     <div style={{ marginTop: 'auto', display: 'flex', justifyContent: 'space-between' }}>
                         <div>
                             {task.isCompleted ? (
-                                <button className="edit-btn" onClick={() => onCompleteClick(task._id)}>↩️ 戻す</button>
+                                <button className="btn btn-ghost btn-sm" onClick={() => onCompleteClick(task._id)}>↩️ 戻す</button>
                             ) : (
-                                <button className="edit-btn" onClick={() => onCompleteClick(task._id)}>✅ 完了済みタスクへ移動</button>
+                                <button className="btn btn-ghost btn-sm" onClick={() => onCompleteClick(task._id)}>✅ 完了済みタスクへ移動</button>
                             )}
                         </div>
 
-                        <div style={{ display: 'flex', gap: '10px' }}>
+                        <div className="flex-row gap-sm">
                             <button
-                                className="edit-btn"
-                                style={{ backgroundColor: '#bbb', color: '#555' }}
+                                className="btn btn-secondary btn-sm"
                                 onClick={() => onEditClick(task)}
                             >
                                 ✏️ 編集
                             </button>
                             <button
-                                className="edit-btn"
-                                style={{ backgroundColor: '#eee', color: '#555' }}
-                                onClick={() => onDeleteClick(task._id)}
+                                className="btn btn-ghost btn-sm"
+                                onClick={() => setConfirmDelete(true)}
                             >
                                 🗑 削除
                             </button>
@@ -200,6 +202,17 @@ export const TaskCard = ({
                     </div>
                 </>
             )}
+
+            <ConfirmDialog
+                isOpen={confirmDelete}
+                title="タスクの削除"
+                message="このタスクを削除しますか？"
+                onConfirm={() => {
+                    setConfirmDelete(false);
+                    onDeleteClick(task._id);
+                }}
+                onCancel={() => setConfirmDelete(false)}
+            />
         </div>
     );
 };

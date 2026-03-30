@@ -6,8 +6,8 @@
 
 .sidebar {
   width: 200px;
-  background-color: #111;
-  color: #fff;
+  background-color: var(--color-bg-sidebar);
+  color: var(--color-text-inverse);
   padding: 1rem;
   transition: width 0.3s;
   position: sticky;
@@ -26,23 +26,23 @@
   top: 10px;
   left: 10px;
   background: #333;
-  color: #fff;
+  color: var(--color-text-inverse);
   border: none;
   padding: 4px 8px;
   cursor: pointer;
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
   font-size: 14px;
 }
 
 .content {
   flex: 1;
   padding: 1rem;
-  background-color: #f9f9f9;
-  color: #000;
+  background-color: var(--color-bg-base);
+  color: var(--color-text-primary);
   overflow-y: auto;
 }
 
-/* メニューリスト共通 */
+/* Menu list */
 .sidebar ul {
   list-style: none;
   padding-left: 0;
@@ -53,13 +53,13 @@
   margin-bottom: 5px;
 }
 
-/* リンク全体に適用 */
+/* Links */
 .sidebar a {
-  color: #fff;
+  color: var(--color-text-inverse);
   text-decoration: none;
 }
 
-/* アプリタイトル専用 */
+/* App title */
 .app-title {
   color: white;
   text-decoration: none;
@@ -68,32 +68,64 @@
   pointer-events: auto;
 }
 
-/* アプリタイトルはホバーしても変化しない */
 .app-title:hover {
   transform: none;
   text-decoration: none;
 }
 
-/* 一般メニューリンク（拡大） */
+/* Nav links */
+.nav-link {
+  display: block;
+  padding: 6px 12px;
+  border-left: 3px solid transparent;
+  color: white;
+  text-decoration: none;
+  transition: background-color 0.15s ease;
+}
+
+.nav-link:hover {
+  background-color: rgba(255, 255, 255, 0.08);
+  text-decoration: none;
+}
+
+.nav-link.active {
+  border-left-color: var(--color-primary);
+  background: rgba(255, 255, 255, 0.1);
+}
+
+/* Legacy sidebar link styles */
 .sidebar ul li a {
   color: white;
   text-decoration: none;
   display: inline-block;
-  transition: transform 0.2s ease;
+  transition: background-color 0.15s ease;
 }
 
-/* ホバーで文字拡大 */
 .sidebar ul li a:hover {
-  transform: scale(1.1);
+  background-color: rgba(255, 255, 255, 0.08);
   text-decoration: none;
 }
 
-/* セクションごとの間隔 */
+/* Menu sections */
 .menu-section {
   margin-bottom: 0.5rem;
 }
 
-/* 管理者セクションのヘッダースペース */
+.menu-section-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.5);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin: 0;
+  padding: 0 12px;
+}
+
+.menu-section + .menu-section {
+  border-top: 1px solid rgba(255, 255, 255, 0.15);
+  padding-top: 0.5rem;
+}
+
 .admin-section h3 {
   margin-top: 3rem;
   margin-bottom: 0.5rem;
@@ -105,16 +137,50 @@
   font-weight: bold;
 }
 
-/* Layout.css に追記（このボタンだけ小さく） */
-.sidebar .user-quicklink .btn {
-  font-size: 14px;      /* 文字サイズ */
-  padding: 4px 8px;     /* 余白 */
-  line-height: 1.2;
-  width: auto;          /* もし幅いっぱいになっていたら解除 */
-  align-self: start;    /* 左寄せ */
+/* Collapsed sidebar - icon only */
+.sidebar.collapsed .nav-link-text {
+  opacity: 0;
+  width: 0;
+  overflow: hidden;
+  display: inline-block;
+  transition: opacity 0.2s;
 }
 
-/* Layout.css に追記（小さめに） */
+.sidebar.collapsed .nav-link {
+  padding: 6px 8px;
+  text-align: center;
+  border-left: none;
+}
+
+.sidebar.collapsed .menu-section-label {
+  display: none;
+}
+
+/* Theme toggle */
+.theme-toggle {
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: white;
+  padding: 4px 8px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  font-size: 16px;
+  margin-top: var(--space-sm);
+}
+
+.theme-toggle:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+/* QuickLink compact styles */
+.sidebar .user-quicklink .btn {
+  font-size: 14px;
+  padding: 4px 8px;
+  line-height: 1.2;
+  width: auto;
+  align-self: start;
+}
+
 .sidebar .user-quicklink-label { font-size: 14px; font-weight: 600; line-height: 1.2; margin-bottom: 4px; display: inline-block; }
 .sidebar .user-quicklink select { font-size: 14px; padding: 4px 6px; height: 28px; }
 .btn-compact { font-size: 12px; padding: 4px 8px; line-height: 1.2; }

@@ -1,12 +1,15 @@
 import './HealthForm.css'
 import { useEffect, useState, useRef } from 'react'
 import { EXCLUDED_CONDITIONS } from '../constants/excludedConditions'
+import { useToast } from '../../../components/Toast'
+import { ConfirmDialog } from '../../../components/ConfirmDialog'
 
 export const HealthForm = ({
   name, condition, conditionReason, breakfast, task, ky, date,
   setName, setCondition, setConditionReason, setBreakfast, setTask, setKy, setDate,
   onSubmit, memberOptions, records, nameFromQuery, todayStr,
 }) => {
+  const { showToast } = useToast()
 
   useEffect(() => {
     if (
@@ -25,44 +28,39 @@ export const HealthForm = ({
   };
 
   const handleApplyPreviousWork = () => {
-    const validRecords = records.filter(r => {
-      const rDate = toYMD(r.date);
-      return (
-        r.name.trim() === nameFromQuery.trim() &&
-        rDate !== null &&
-        rDate < todayStr
-      );
-    });
+    const REFLECTABLE_CONDITIONS = ['〇', '△', '×'];
 
-    const latest = validRecords.sort((a, b) => new Date(b.date) - new Date(a.date))[0];
+    const latest = records
+      .filter((r) => {
+        const rDate = toYMD(r.date);
+        return (
+          r.name.trim() === nameFromQuery.trim() &&
+          rDate !== null &&
+          rDate < todayStr &&
+          REFLECTABLE_CONDITIONS.includes(r.condition)
+        );
+      })
+      .sort((a, b) => new Date(b.date) - new Date(a.date))[0];
 
-    if (latest) {
-      const hasMeaningfulData = latest.task || latest.ky || latest.breakfast || latest.condition;
-      if (hasMeaningfulData) {
-        setTask(latest.task || '');
-        setKy(latest.ky || '');
-        setBreakfast(latest.breakfast || '');
-        setCondition(latest.condition || '');
-        setConditionReason(latest.conditionReason || '');
-      } else {
-        alert('過去の作業記録が見つかりませんでした。');
-      }
-    } else {
-      alert('過去の作業記録が見つかりませんでした。');
+    if (!latest) {
+      showToast('〇/△/× の過去記録が見つかりませんでした。', 'error');
+      return;
     }
+
+    setTask(latest.task || '');
+    setKy(latest.ky || '');
+    setBreakfast(latest.breakfast || '');
+    setCondition(latest.condition || '〇');
+    setConditionReason(latest.conditionReason || '');
   };
 
   const [showMessage, setShowMessage] = useState(false);
-  const [showToast, setShowToast] = useState(false);
 
   const handleSubmit = () => {
-    onSubmit();                // 元の送信処理
-    setShowMessage(true);      // ⛑️ メッセージ表示
-    setShowToast(true);        // ✅ トースト表示
-
-    // 5秒後に消える
+    onSubmit();
+    setShowMessage(true);
+    showToast('送信完了しました。', 'success');
     setTimeout(() => setShowMessage(false), 5000);
-    setTimeout(() => setShowToast(false), 3000);
   };
 
   const SIDE_IMG_NS = 'healthForm.sideImageDataUrl';
@@ -70,8 +68,8 @@ export const HealthForm = ({
 
   const fileInputRef = useRef(null);
   const [sideImageDataUrl, setSideImageDataUrl] = useState('');
+  const [confirmClearImage, setConfirmClearImage] = useState(false);
 
-  // 氏名が変わったら、その人用の画像を読み込む
   useEffect(() => {
     if (!name) { setSideImageDataUrl(''); return; }
     const saved = localStorage.getItem(keyOf(name));
@@ -79,7 +77,7 @@ export const HealthForm = ({
   }, [name]);
 
   const handleChooseFile = () => {
-    if (!name) { alert('先に氏名を選択してください。'); return; }
+    if (!name) { showToast('先に氏名を選択してください。', 'error'); return; }
     fileInputRef.current?.click();
   };
 
@@ -88,15 +86,14 @@ export const HealthForm = ({
     if (!file) return;
     if (!name) { e.target.value = ''; return; }
 
-    // 画像のみ & 2MB 上限（必要に応じて調整）
-    if (!file.type.startsWith('image/')) { alert('画像ファイルを選択してください。'); e.target.value = ''; return; }
-    if (file.size > 2 * 1024 * 1024) { alert('ファイルサイズは2MB以下にしてください。'); e.target.value = ''; return; }
+    if (!file.type.startsWith('image/')) { showToast('画像ファイルを選択してください。', 'error'); e.target.value = ''; return; }
+    if (file.size > 2 * 1024 * 1024) { showToast('ファイルサイズは2MB以下にしてください。', 'error'); e.target.value = ''; return; }
 
     const reader = new FileReader();
     reader.onload = () => {
       const dataUrl = reader.result;
       setSideImageDataUrl(dataUrl);
-      localStorage.setItem(keyOf(name), dataUrl);   // ← メンバー別に保存
+      localStorage.setItem(keyOf(name), dataUrl);
       e.target.value = '';
     };
     reader.readAsDataURL(file);
@@ -105,8 +102,10 @@ export const HealthForm = ({
   const clearSideImage = () => {
     if (!name) return;
     setSideImageDataUrl('');
-    localStorage.removeItem(keyOf(name));           // ← 選択中メンバーの画像だけ削除
+    localStorage.removeItem(keyOf(name));
+    setConfirmClearImage(false);
   };
+
   return (
     <div className="health-form">
       <label>日付</label><br />
@@ -170,7 +169,7 @@ export const HealthForm = ({
         {sideImageDataUrl ? (
           <>
             <img src={sideImageDataUrl} alt="サイド画像" />
-            <button type="button" className="side-image-clear" onClick={clearSideImage} title="画像を消す">×</button>
+            <button type="button" className="side-image-clear" onClick={() => setConfirmClearImage(true)} title="画像を消す">×</button>
           </>
         ) : (
           <>
@@ -210,9 +209,8 @@ export const HealthForm = ({
               {records && nameFromQuery && (
                 <div style={{ marginTop: '4px' }}>
                   <button
-                    className="btn-active"
+                    className="btn-active btn-sm"
                     onClick={handleApplyPreviousWork}
-                    style={{ padding: '4px 8px', fontSize: '0.85rem' }}
                   >
                     🔁 先日の内容を反映
                   </button>
@@ -244,28 +242,13 @@ export const HealthForm = ({
         )}
       </div>
 
-      {/* ✅ トースト通知 */}
-      {showToast && (
-        <div
-          style={{
-            position: "fixed",
-            bottom: "20px",
-            right: "20px",
-            backgroundColor: "#fff",        // 背景を白に
-            color: "green",                 // ✅ 文字を緑に
-            padding: "10px 20px",
-            borderRadius: "8px",
-            border: "1px solid green",      // 縁も緑にすると見やすい
-            boxShadow: "0 2px 6px rgba(0,0,0,0.3)",
-            fontSize: "14px",
-            fontWeight: "bold",
-            zIndex: 1000,
-            animation: "fadeInOut 3s forwards"
-          }}
-        >
-          送信完了しました。
-        </div>
-      )}
+      <ConfirmDialog
+        isOpen={confirmClearImage}
+        title="画像の削除"
+        message="この画像を削除しますか？"
+        onConfirm={clearSideImage}
+        onCancel={() => setConfirmClearImage(false)}
+      />
     </div>
   )
 }

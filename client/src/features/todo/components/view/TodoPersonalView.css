@@ -1,12 +1,4 @@
-:root {
-    --line: #e5e7eb;
-    --muted: #6b7280;
-    --bg-card: #f8fafc;
-    --bg-board: #fff;
-    --text-dark: #111827;
-  }
-  
-  /* ページ全体 */
+/* ページ全体 */
   .todo-page {
     display: flex;
     flex-direction: column;
@@ -15,74 +7,73 @@
     height: calc(100vh - 64px);
     box-sizing: border-box;
   }
-  
+
   /* タイトル行 */
   .todo-title-row {
     display: flex;
     align-items: baseline;
     gap: 12px;
   }
-  
+
   .todo-title {
     margin: 0;
     font-size: 20px;
     font-weight: 700;
-    color: var(--text-dark);
+    color: var(--color-text-primary);
   }
-  
+
   .todo-subtitle {
     font-size: 13px;
-    color: var(--muted);
+    color: var(--color-text-secondary);
   }
-  
+
   /* トグルバー */
   .todo-toggle-bar {
     display: flex;
     align-items: center;
     gap: 8px;
     padding: 8px 12px;
-    border: 1px solid var(--line);
-    border-radius: 8px;
-    background: var(--bg-card);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-bg-base);
   }
-  
+
   .todo-toggle-btn {
-    border: 1px solid var(--line);
-    background: #fff;
+    border: 1px solid var(--color-border);
+    background: var(--color-bg-surface);
     padding: 6px 10px;
-    border-radius: 8px;
+    border-radius: var(--radius-md);
     cursor: pointer;
     font-weight: 600;
   }
-  
+
   .todo-toggle-msg {
-    color: var(--muted);
+    color: var(--color-text-secondary);
     font-size: 13px;
   }
-  
+
   /* 上段フォーム行 */
   .todo-forms-row {
     display: flex;
     gap: 16px;
     align-items: flex-start;
   }
-  
+
   .todo-card {
-    border: 1px solid var(--line);
-    border-radius: 8px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
     padding: 12px;
-    background: var(--bg-card);
+    background: var(--color-bg-base);
   }
-  
+
   .todo-card-left {
     flex: 1;
   }
-  
+
   .todo-card-right {
     width: 320px;
   }
-  
-  /* カテゴリタイトルを小さめに */
+
   .todo-category-title {
     margin-top: 0;
     margin-bottom: 8px;
@@ -90,69 +81,66 @@
     font-weight: 600;
     color: #374151;
   }
-  
+
   /* 下段ボード */
   .todo-board {
     flex: 1;
     overflow: auto;
     padding: 4px;
-    border: 1px solid var(--line);
-    border-radius: 8px;
-    background: var(--bg-board);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-bg-surface);
   }
-  
+
   .todo-category-list {
-    display: grid;           /* ← 追加 */
-    gap: 8px;  
+    display: grid;
+    gap: 8px;
     list-style: none;
     padding-left: 0;
     margin: 8px 0 0;
-    list-style: none;
   }
   .todo-category-pill {
     display: flex;
     align-items: center;
-    justify-content: space-between; /* ← 追加 */
-    gap: 8px;                       /* ← 既存 6px を少し広げるなら */
-    padding: 6px 10px;              /* ← 追加：クリック領域を少し広げる */
-    border: 1px solid var(--line);  /* ← 追加：pill感 */
-    border-radius: 8px;             /* ← 追加 */
-    background: #fff;               /* ← 追加 */
+    justify-content: space-between;
+    gap: 8px;
+    padding: 6px 10px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-bg-surface);
   }
-  
+
   .todo-category-name {
     font-size: 14px;
-    color: var(--text-dark);
+    color: var(--color-text-primary);
   }
-  
+
   .todo-category-del {
     background: #f3f4f6;
-    border: 1px solid #d1d5db;
+    border: 1px solid var(--color-border-strong);
     border-radius: 6px;
     padding: 2px 6px;
     font-size: 12px;
     cursor: pointer;
   }
-  
+
   .todo-category-del:hover {
     background: #fee2e2;
     border-color: #fca5a5;
     color: crimson;
   }
-  
-  /* ドラッグ中の視覚フィードバック */
+
+  /* Drag feedback */
 .todo-category-pill[aria-grabbed="true"] {
   opacity: 0.65;
   outline: 2px dashed #9ca3af;
 }
 
-/* 固定カテゴリ（is-locked 付与時）の見た目 */
 .todo-category-pill.is-locked {
   opacity: 0.7;
-  background: #f9fafb;
+  background: var(--color-bg-base);
 }
 
-/* ドラッグ可能っぽさ */
 .todo-category-pill[draggable="true"] {
   cursor: grab;
 }

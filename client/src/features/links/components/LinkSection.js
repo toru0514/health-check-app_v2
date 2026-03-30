@@ -2,11 +2,12 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import axios from 'axios'
+import { Spinner } from '../../../components/Spinner'
 
 const API = process.env.REACT_APP_API_URL
 
 export const LinkSection = ({ nameFromQuery }) => {
-  const [links, setLinks] = useState([])
+  const [links, setLinks] = useState(null)
   const navigate = useNavigate()
 
   useEffect(() => {
@@ -24,16 +25,34 @@ export const LinkSection = ({ nameFromQuery }) => {
       })
   }, [nameFromQuery])
 
-  if (!Array.isArray(links) || links.length === 0) return null
+  if (links === null) return <Spinner size="section" />
+
+  if (links.length === 0) {
+    return (
+      <div style={{ marginBottom: 20 }}>
+        <div className="flex-row items-center" style={{ flexWrap: 'wrap' }}>
+          <h2 style={{ margin: 0 }}>各種リンク</h2>
+          <button
+            className="btn btn-sm"
+            onClick={() => navigate('/link-builder')}
+            style={{ marginLeft: 30 }}
+          >
+            ＋ リンク作成ページへ
+          </button>
+        </div>
+        <div className="empty-state" style={{ textAlign: 'left' }}>🔗 共通リンクはまだ登録されていません</div>
+      </div>
+    )
+  }
 
   return (
     <div style={{ marginBottom: 20 }}>
-      <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap' }}>
+      <div className="flex-row items-center" style={{ flexWrap: 'wrap' }}>
         <h2 style={{ margin: 0 }}>各種リンク</h2>
         <button
-          className="btn"
+          className="btn btn-sm"
           onClick={() => navigate('/link-builder')}
-          style={{ marginLeft: 30, fontSize: '0.85em', padding: '6px 12px' }}
+          style={{ marginLeft: 30 }}
         >
           ＋ リンク作成ページへ
         </button>

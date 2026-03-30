@@ -1,0 +1,27 @@
+/* HealthTable - Sticky Header */
+.table-scroll-container {
+  max-height: 70vh;
+  overflow-y: auto;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.table-scroll-container table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.table-scroll-container thead th {
+  position: sticky;
+  top: 0;
+  background: var(--color-bg-surface);
+  z-index: 1;
+  border-bottom: 2px solid var(--color-border-strong);
+}
+
+.table-scroll-container th,
+.table-scroll-container td {
+  padding: var(--space-sm);
+  text-align: center;
+  border: 1px solid var(--color-border);
+}

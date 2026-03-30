@@ -1,90 +1,60 @@
-:root{
-    --card:#fff;
-    --line:#e5e7eb;
-    --text:#111827;
-    --muted:#6b7280;
-    --primary:#2563eb;
-    --primary-weak:#e0e7ff;
-    --radius:12px;
-    --shadow:0 6px 18px rgba(0,0,0,.06);
-  }
-  
-  /* Card */
+/* Card */
   .todo-card{
-    background:var(--card);
-    border:1px solid var(--line);
-    border-radius:var(--radius);
-    box-shadow:var(--shadow);
+    background: var(--color-bg-surface);
+    border:1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
     padding:14px;
   }
-  
+
   .todo-title{
     margin:0 0 10px 0;
     font-size:24px;
     font-weight:700;
   }
-  
+
 
   .field-stack{ display:flex; flex-direction:column; gap:8px; }
   .row-stack{ display:flex; flex-direction:column; gap:8px; }
-  
+
 
   .row-4{
     display:grid;
-    grid-template-columns: 1.6fr 1fr 1fr 1fr; /* URLを広めに */
+    grid-template-columns: 1.6fr 1fr 1fr 1fr;
     gap:8px;
     align-items:center;
     margin-top:2px;
   }
-  
+
   /* Inputs */
   .input, .select, .textarea{
     width:100%;
     padding:10px 12px;
-    border:1px solid var(--line);
+    border:1px solid var(--color-border);
     border-radius:10px;
-    background:#fff;
+    background: var(--color-bg-surface);
+    color: var(--color-text-primary);
     font-size:14px;
     line-height:1.4;
     box-sizing:border-box;
     outline:none;
   }
-  
+
   .input, .select{ height:42px; }
   .textarea{ min-height:70px; height:auto; resize:vertical; }
-  
+
   .input:focus, .select:focus, .textarea:focus{
-    border-color:var(--primary);
-    box-shadow:0 0 0 3px var(--primary-weak);
+    border-color: var(--color-primary);
+    box-shadow:0 0 0 3px var(--color-primary-weak);
   }
-  
-  .btn-primary{
-    background:var(--primary);
-    color:#fff;
-    border:none;
-    display:inline-flex;
-    align-items:center;
-    justify-content:center;
-    height:42px;
-    padding:0 16px;
-    border-radius:10px;
-    font-weight:600;
-    cursor:pointer;
-    line-height:1;
-    box-sizing:border-box;
-  }
-  
-  .btn-primary:hover{ filter:brightness(.95); }
-  
 
   .todo-card .btn-primary{
     align-self:flex-start;
     width:auto;
     min-width:120px;
   }
-  
+
 
   @media (max-width:1024px){
     .row-4{ grid-template-columns: 1fr 1fr; }
   }
-  

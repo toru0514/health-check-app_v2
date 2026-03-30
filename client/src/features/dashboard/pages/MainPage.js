@@ -11,6 +11,8 @@ import { TodayRecordTable } from '../../health/components/TodayRecordTable'
 import { TaskNotification } from '../../tasks/components/TaskNotification'
 import { LinkSection } from '../../links/components/LinkSection'
 import { MainBulletinCard } from '../../bulletin/components/MainBulletinCard'
+import { Spinner } from '../../../components/Spinner'
+import './MainPage.css'
 
 const API = process.env.REACT_APP_API_URL
 
@@ -25,7 +27,7 @@ export const MainPage = ({ onOpenNameList }) => {
   const month = today.getMonth() + 1
 
   const form = useFormState(nameFromQuery, todayStr)
-  const { records, names, postRecord } = useHealthRecords(year, month)
+  const { records, names, postRecord } = useHealthRecords(year, month, 1)
   const { handleSubmit } = useHealthSubmit(form, postRecord)
 
   const [bulletins, setBulletins] = useState([])
@@ -56,15 +58,11 @@ export const MainPage = ({ onOpenNameList }) => {
   }
 
   return (
-    <div style={{ padding: 20, fontFamily: 'sans-serif' }}>
-      <button className="back-btn" onClick={() => navigate('/')} style={{ marginBottom: 20 }}>
-        ← 戻る
-      </button>
-
+    <div className="main-layout">
       {nameFromQuery ? (
         <>
-          <div style={{ display: 'flex', alignItems: 'flex-start', gap: '32px', marginBottom: '24px' }}>
-            <div style={{ flex: 1 }}>
+          <div className="main-content-row">
+            <div className="main-content-left">
               <HealthForm
                 {...form}
                 onSubmit={handleSubmit}
@@ -75,18 +73,11 @@ export const MainPage = ({ onOpenNameList }) => {
               />
             </div>
 
-            <div style={{ flex: 1 }}>
-              {bulletins.length > 0 && (
+            <div className="main-content-right">
+              {bulletins.length > 0 ? (
                 <div>
                   <h3>📢 未読の掲示</h3>
-
-                  <div
-                    style={{
-                      display: 'grid',
-                      gridTemplateColumns: '1fr 1fr',
-                      gap: '16px',
-                    }}
-                  >
+                  <div className="bulletin-grid">
                     {bulletins.slice(0, 4).map((b) => (
                       <MainBulletinCard
                         key={b._id}
@@ -96,31 +87,32 @@ export const MainPage = ({ onOpenNameList }) => {
                       />
                     ))}
                   </div>
-
                   {bulletins.length > 4 && (
-                    <p style={{ fontStyle: 'italic', color: '#555', marginTop: '8px' }}>
+                    <p className="bulletin-overflow-text">
                       その他 {bulletins.length - 4} 件の未読の掲示があります
                     </p>
                   )}
                 </div>
+              ) : (
+                <div className="empty-state">📢 未読の掲示はありません</div>
               )}
             </div>
           </div>
 
           <TaskNotification nameFromQuery={nameFromQuery} />
 
-          <hr style={{ margin: '20px 0' }} />
+          <hr className="main-divider" />
 
           <LinkSection nameFromQuery={nameFromQuery} />
 
-          <hr style={{ margin: '40px 0' }} />
+          <hr className="main-divider-lg" />
 
           <TodayRecordTable names={names} records={records} todayStr={todayStr} />
 
           <button className="btn" onClick={() => navigate('/list')}>📊 一覧表示</button>
         </>
       ) : (
-        <p>読み込み中...</p>
+        <Spinner size="page" />
       )
       }
     </div >
