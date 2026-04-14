@@ -45,9 +45,25 @@ tar ファイルを Raspberry Pi に転送した後、以下を実行します�
 
 ```bash
 # イメージの読み込み
+docker compose down
 docker load -i health-client.tar
 docker load -i health-server.tar
 
 # 起動
 docker compose up -d
+```
+
+### 5. Raspberry Pi パスワード
+```
+raspiqef00
+```
+
+### 5. Raspberry Pi 起動方法
+① 画面情報が映らない場合、下記でCLI上でログイン
+```
+Ctrl + Alt + F2
+```
+②startxで起動
+```
+startx
 ```
