@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import axios from 'axios'
 import { useNavigate } from 'react-router-dom'
 
@@ -8,12 +8,15 @@ export const NameList = () => {
   const [newName, setNewName] = useState('')
   const [names, setNames] = useState([])
   const [selectedIds, setSelectedIds] = useState([])
+  const [dragIndex, setDragIndex] = useState(null)
+  const [dragOverIndex, setDragOverIndex] = useState(null)
+  const dragNode = useRef(null)
   const navigate = useNavigate()
 
   const fetchNames = async () => {
     const res = await axios.get(`${API}/api/names`)
     setNames(res.data)
-    setSelectedIds([]) // 初期化
+    setSelectedIds([])
   }
 
   useEffect(() => {
@@ -37,6 +40,45 @@ export const NameList = () => {
     setSelectedIds((prev) =>
       prev.includes(id) ? prev.filter((v) => v !== id) : [...prev, id],
     )
+  }
+
+  const handleDragStart = (e, index) => {
+    setDragIndex(index)
+    dragNode.current = e.target.closest('li')
+    e.dataTransfer.effectAllowed = 'move'
+  }
+
+  const handleDragOver = (e, index) => {
+    e.preventDefault()
+    e.dataTransfer.dropEffect = 'move'
+    if (index !== dragOverIndex) {
+      setDragOverIndex(index)
+    }
+  }
+
+  const handleDrop = async (e) => {
+    e.preventDefault()
+    if (dragIndex === null || dragOverIndex === null || dragIndex === dragOverIndex) {
+      setDragIndex(null)
+      setDragOverIndex(null)
+      return
+    }
+
+    const reordered = [...names]
+    const [moved] = reordered.splice(dragIndex, 1)
+    reordered.splice(dragOverIndex, 0, moved)
+
+    setNames(reordered)
+    setDragIndex(null)
+    setDragOverIndex(null)
+
+    const orderedIds = reordered.map((n) => n._id)
+    await axios.put(`${API}/api/names/reorder`, { orderedIds })
+  }
+
+  const handleDragEnd = () => {
+    setDragIndex(null)
+    setDragOverIndex(null)
   }
 
   const handleBack = () => {
@@ -63,24 +105,38 @@ export const NameList = () => {
       />
       <button className="btn" onClick={handleAdd}>追加</button>
 
-      <ul style={{ marginTop: '20px', paddingLeft: '20px' }}>
-        {names.map((n) => (
+      <ul style={{ marginTop: '20px', paddingLeft: '20px', listStyle: 'none' }}>
+        {names.map((n, index) => (
           <li
             key={n._id}
+            draggable
+            onDragStart={(e) => handleDragStart(e, index)}
+            onDragOver={(e) => handleDragOver(e, index)}
+            onDrop={handleDrop}
+            onDragEnd={handleDragEnd}
             style={{
               display: 'flex',
               alignItems: 'center',
               marginBottom: '8px',
               gap: '10px',
+              padding: '8px',
+              borderRadius: '6px',
+              backgroundColor: dragOverIndex === index ? 'var(--color-bg-muted, #e8f0fe)' : 'transparent',
+              border: dragIndex === index ? '2px dashed var(--color-primary, #4a90d9)' : '2px solid transparent',
+              opacity: dragIndex === index ? 0.5 : 1,
+              cursor: 'grab',
+              transition: 'background-color 0.15s',
             }}
           >
+            <span style={{ cursor: 'grab', fontSize: '20px', userSelect: 'none' }}>☰</span>
             <input
               type="checkbox"
               checked={selectedIds.includes(n._id)}
               onChange={() => toggleSelection(n._id)}
-              style={{ width: '24px', height: '24px' }} // ✅ チェックボックスを大きく
+              onClick={(e) => e.stopPropagation()}
+              style={{ width: '24px', height: '24px' }}
             />
-            <span>{n.name}</span>
+            <span style={{ userSelect: 'none' }}>{n.name}</span>
           </li>
         ))}
       </ul>

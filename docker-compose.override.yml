@@ -1,4 +1,16 @@
 services:
+  server:
+    image: null
+    build:
+      context: ./server
+      dockerfile: Dockerfile
+    volumes:
+      - ./server/models:/app/models
+      - ./server/routes:/app/routes
+      - ./server/utils:/app/utils
+      - ./server/index.js:/app/index.js
+      - ./server/uploads:/app/uploads
+
   client:
     image: null # ベースの image を無効化
     build:
