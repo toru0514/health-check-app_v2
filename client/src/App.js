@@ -10,6 +10,7 @@ import { TaskPage } from './features/tasks/pages/TaskPage'
 import { LinkBuilderPage } from './features/links/pages/LinkBuilderPage'
 import { Layout } from './layout/Layout'
 import { TodoPersonalPage } from './features/todo/pages/TodoPersonalPage'
+import { ShelfPage } from './features/shelf/pages/ShelfPage'
 import BulletinPage from './features/bulletin/pages/BulletinPage'
 import './styles/button.css'
 import './styles/form.css'
@@ -30,6 +31,7 @@ function App() {
             <Route path="/link-builder" element={<LinkBuilderPage />} />
             <Route path="/bulletin" element={<BulletinPage />} />
             <Route path="/todo" element={<TodoPersonalPage />} />
+            <Route path="/shelf" element={<ShelfPage />} />
           </Route>
         </Routes>
       </Router>

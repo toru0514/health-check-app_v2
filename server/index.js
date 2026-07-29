@@ -6,7 +6,8 @@ const cleanupOldUploads = require('./utils/cleanupOldUploads');
 
 const app = express();
 app.use(cors());
-app.use(express.json());
+// 棚管理は部品写真（データURL）を含む棚一覧をまとめて送るため上限を広げる
+app.use(express.json({ limit: '25mb' }));
 app.use('/uploads', express.static('uploads'));
 
 // MongoDB接続
@@ -20,6 +21,7 @@ app.use('/api/names', require('./routes/names'));
 app.use('/api/tasks', require('./routes/tasks'));
 app.use('/api/links', require('./routes/links'));
 app.use('/api/bulletins', require('./routes/bulletins'));
+app.use('/api/shelves', require('./routes/shelves'));
 
 // クリーンアップ処理
 cleanupOldUploads();
