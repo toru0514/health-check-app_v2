@@ -56,6 +56,7 @@ export function Layout() {
         { to: '/bulletin', icon: '📢', label: '掲示板' },
         { to: '/link-builder', icon: '🔗', label: 'リンク作成' },
         { to: '/todo', icon: '📋', label: '個人用TODOリスト' },
+        { to: '/shelf', icon: '🧰', label: '棚管理' },
     ]
 
     const adminItems = [

@@ -1,0 +1,1257 @@
+/*
+ * 棚管理（PartsKeeper 由来）のスタイル。
+ * 元アプリはページ全体に効くグローバルCSSだったため、他ページを壊さないよう
+ * すべてのセレクタを .pk-root 配下へスコープしている。
+ * 配色・角丸などの変数も .pk-root に閉じており、アプリ共通の tokens.css とは干渉しない。
+ */
+.pk-root {
+  /* PartsKeeper theme — 親しみやすいソフト (warm) */
+  --bg: #fbf7f2;
+  --surface: #ffffff;
+  --surface-soft: #fdfaf6;
+  --border: #ece3d8;
+  --text: #3b352e;
+  --text-dim: #94897b;
+  --accent: #e0824a;
+  --accent-hover: #cf6f38;
+  --accent-soft: #fbe7d6;
+  --filled: #ecd9c4;
+  --hit: #ffd76b;
+  --hit-border: #e9a700;
+  --hit-dot: #c98a00;
+  --danger: #d24b3e;
+  --radius: 18px;
+  --radius-sm: 12px;
+  --shadow: 0 6px 20px rgba(120, 90, 50, 0.1);
+  --shadow-sm: 0 2px 8px rgba(120, 90, 50, 0.08);
+
+  --sans: system-ui, "Hiragino Maru Gothic ProN", "Hiragino Sans",
+    "Noto Sans JP", sans-serif;
+
+  font: 15px/1.6 var(--sans);
+  color: var(--text);
+  background: var(--bg);
+  color-scheme: light;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+
+  /* 元アプリの #root 相当（中央寄せの読みやすい幅） */
+  width: 100%;
+  max-width: 960px;
+  margin: 0 auto;
+}
+
+.pk-root * {
+  box-sizing: border-box;
+}
+
+.pk-root h1,
+.pk-root h2 {
+  font-weight: 800;
+  color: var(--text);
+}
+
+.pk-root p {
+  margin: 0;
+}
+
+/* --- form controls (共通) --- */
+.pk-root input,
+.pk-root textarea,
+.pk-root select {
+  font: inherit;
+  color: var(--text);
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 999px;
+  padding: 10px 14px;
+  outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.pk-root textarea {
+  border-radius: var(--radius-sm);
+  resize: vertical;
+  min-height: 64px;
+}
+
+.pk-root input[type="number"] {
+  border-radius: var(--radius-sm);
+}
+
+.pk-root input[type="file"] {
+  border: none;
+  padding: 0;
+  border-radius: 0;
+}
+
+.pk-root input:focus,
+.pk-root textarea:focus,
+.pk-root select:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 4px var(--accent-soft);
+}
+
+.pk-root button {
+  font: inherit;
+  cursor: pointer;
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  padding: 9px 16px;
+  border-radius: 999px;
+  transition: transform 0.12s, background 0.15s, border-color 0.15s,
+    box-shadow 0.15s;
+}
+
+.pk-root button:hover {
+  transform: translateY(-1px);
+  border-color: #ddd0bf;
+}
+
+.pk-root button:active {
+  transform: translateY(0);
+}
+
+.pk-root .app {
+  padding: 28px 20px 64px;
+}
+
+/* --- header --- */
+.pk-root .app-header {
+  text-align: center;
+  margin-bottom: 28px;
+}
+
+.pk-root .app-header h1 {
+  font-size: 30px;
+  letter-spacing: 0.5px;
+  margin: 0 0 18px;
+}
+
+.pk-root .app-header h1::before {
+  content: "🧰 ";
+}
+
+.pk-root .search-bar {
+  position: relative;
+  display: inline-block;
+  width: 100%;
+  max-width: 460px;
+}
+
+.pk-root .search-bar input {
+  width: 100%;
+  padding-left: 18px;
+}
+
+.pk-root .search-bar .match-count {
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 12px;
+  color: var(--accent);
+  background: var(--accent-soft);
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+
+.pk-root .io {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  margin-top: 16px;
+}
+
+.pk-root .save-error,
+.pk-root [role="alert"] {
+  color: var(--danger);
+  background: #fdecea;
+  border: 1px solid #f6c9c4;
+  border-radius: var(--radius-sm);
+  padding: 10px 14px;
+  margin: 0 0 16px;
+}
+
+/* --- overview: 棚マップ（横一列の縮小ミニチュア） --- */
+.pk-root .map-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.pk-root .map-hint {
+  color: var(--text-dim);
+  font-size: 13px;
+  margin: 0;
+}
+
+/* 俯瞰マップ右上: ミニチュアの写真表示トグル（5.1） */
+.pk-root .photo-toggle {
+  flex: 0 0 auto;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text-dim);
+  padding: 5px 14px;
+  font-size: 13px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+
+.pk-root .photo-toggle:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.pk-root .photo-toggle.on {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.pk-root .shelf-map {
+  display: flex;
+  align-items: flex-end; /* 床に並ぶ感覚: 下端をそろえる */
+  gap: 26px;
+  overflow-x: auto;
+  padding: 14px 4px 22px;
+  margin-bottom: 18px;
+}
+
+.pk-root .shelf-mini {
+  flex: 0 0 auto;
+  background: transparent;
+  border: none;
+  padding: 0;
+  text-align: center;
+}
+
+.pk-root .shelf-mini:hover {
+  transform: none;
+  border-color: transparent;
+}
+
+.pk-root .shelf-mini-frame {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 8px;
+  box-shadow: var(--shadow-sm);
+  transition: border-color 0.15s, box-shadow 0.15s, transform 0.15s;
+}
+
+.pk-root .shelf-mini:hover .shelf-mini-frame {
+  border-color: var(--accent);
+  box-shadow: var(--shadow);
+  transform: translateY(-3px);
+}
+
+.pk-root .shelf-mini.has-match .shelf-mini-frame {
+  border-color: var(--hit-border);
+  box-shadow: 0 0 0 3px var(--hit);
+}
+
+.pk-root .shelf-mini-grid {
+  display: grid;
+  gap: 2px;
+}
+
+.pk-root .shelf-mini-cell {
+  position: relative;
+  overflow: hidden;
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  border-radius: 2px;
+}
+
+/* 写真付きの引き出しはミニチュアにもサムネイルを表示（おためし） */
+.pk-root .shelf-mini-cell .shelf-mini-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.pk-root .shelf-mini-cell.filled {
+  background: var(--filled);
+  border-color: #d8c0a3;
+}
+
+.pk-root .shelf-mini-cell.matched {
+  background: var(--hit);
+  border-color: var(--hit-border);
+}
+
+.pk-root .shelf-mini-label {
+  margin-top: 10px;
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.pk-root .shelf-mini-meta {
+  color: var(--text-dim);
+  font-size: 12px;
+}
+
+/* --- detail: 単一の棚 --- */
+.pk-root .shelf-detail .back {
+  margin-bottom: 18px;
+  padding: 7px 16px;
+  font-size: 14px;
+}
+
+.pk-root .shelf-detail .shelf-grid {
+  margin-top: 4px;
+}
+
+.pk-root .shelf-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.pk-root .shelf-head h2 {
+  margin: 0;
+  font-size: 18px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* 追加順の棚ラベル（A, B, C ...）バッジ */
+.pk-root .shelf-letter {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.6em;
+  height: 1.6em;
+  padding: 0 0.35em;
+  border-radius: var(--radius-sm);
+  background: var(--accent);
+  color: #fff;
+  font-weight: 700;
+  font-size: 0.85em;
+  line-height: 1;
+}
+
+.pk-root .shelf-mini-label .shelf-letter {
+  font-size: 11px;
+  margin-right: 4px;
+  vertical-align: middle;
+}
+
+/* 詳細: グリッド（左）＋一括編集テーブル（右） */
+.pk-root .shelf-workspace {
+  display: flex;
+  gap: 28px;
+  align-items: flex-start;
+  flex-wrap: wrap;
+}
+
+.pk-root .shelf-workspace .shelf-grid {
+  flex: 0 0 auto;
+}
+
+.pk-root .shelf-table-wrap {
+  flex: 1 1 360px;
+  min-width: 320px;
+  max-height: 72vh;
+  overflow: auto;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+
+/* 一番右の「＋列」ヘッダー */
+.pk-root .shelf-table thead th.col-add-head {
+  text-align: center;
+  white-space: nowrap;
+  padding: 6px 10px;
+}
+
+/* 列の追加メニュー */
+.pk-root .col-menu {
+  position: relative;
+}
+
+.pk-root .shelf-table .col-menu > summary {
+  display: inline-block;
+}
+
+.pk-root .col-menu > summary {
+  list-style: none;
+  cursor: pointer;
+  padding: 6px 12px;
+  border: 1.5px solid var(--border);
+  border-radius: 999px;
+  font-size: 13px;
+  background: var(--surface-soft);
+}
+
+.pk-root .col-menu > summary::-webkit-details-marker {
+  display: none;
+}
+
+.pk-root .col-menu[open] > summary {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.pk-root .col-menu-pop {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px;
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow);
+  white-space: nowrap;
+}
+
+.pk-root .col-menu-pop button {
+  text-align: left;
+  padding: 7px 12px;
+  font-size: 13px;
+  border: none;
+  background: transparent;
+  border-radius: 6px;
+}
+
+.pk-root .col-menu-pop button:hover {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+/* 編集できる列ヘッダー。sticky を維持しつつ、×ボタンの絶対配置の基準にもなる
+   （position:relative だと thead th の sticky を上書きして見出しが固定されなくなる） */
+.pk-root .shelf-table .col-head {
+  position: sticky;
+  top: 0;
+}
+
+.pk-root .shelf-table .col-name {
+  width: 100%;
+  border: none;
+  background: transparent;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-dim);
+  padding: 2px 18px 2px 2px;
+}
+
+.pk-root .shelf-table .col-name:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+  background: var(--surface);
+}
+
+.pk-root .shelf-table .col-del {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text-dim);
+  font-size: 13px;
+  line-height: 1;
+  cursor: pointer;
+  opacity: 0;
+}
+
+.pk-root .shelf-table .col-head:hover .col-del {
+  opacity: 1;
+}
+
+.pk-root .shelf-table .col-del:hover {
+  background: #fdecea;
+  color: var(--danger);
+}
+
+.pk-root .shelf-table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 13px;
+}
+
+.pk-root .shelf-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--surface-soft);
+  color: var(--text-dim);
+  font-size: 12px;
+  font-weight: 700;
+  text-align: left;
+  padding: 8px 10px;
+  border-bottom: 1.5px solid var(--border);
+  border-right: 1px solid var(--border);
+}
+
+.pk-root .shelf-table thead th:last-child,
+.pk-root .shelf-table tbody td:last-child,
+.pk-root .shelf-table tbody th:last-child {
+  border-right: none;
+}
+
+/* 列幅の目安（ヘッダーに min-width を置くと列全体に効く） */
+.pk-root .shelf-table thead th:nth-child(2) { min-width: 150px; } /* 引き出し名 */
+.pk-root .shelf-table thead th.col-head { min-width: 160px; }     /* 各テキスト列 */
+.pk-root .shelf-table thead th.qty-head { min-width: 120px; }     /* 数量 */
+
+/* 引き出し名は引き出し単位（うっすら区別） */
+.pk-root .shelf-table .drawer-name {
+  font-weight: 600;
+}
+
+/* 数量セル: 数値入力＋単位セレクト（フレックスは td 内の div に当てる） */
+.pk-root .shelf-table .qty-cell {
+  padding: 0;
+}
+
+.pk-root .shelf-table .qty-field {
+  display: flex;
+  align-items: stretch;
+  white-space: nowrap;
+}
+
+.pk-root .shelf-table .qty-field input {
+  flex: 1;
+  min-width: 0;
+}
+
+.pk-root .shelf-table .qty-field select {
+  flex: 0 0 auto;
+  width: 5.5em; /* 値が変わっても箱サイズを一定に */
+  border: none;
+  border-left: 1px solid var(--border);
+  border-radius: 0;
+  background: transparent;
+  padding: 0 6px;
+  font-size: 13px;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.pk-root .shelf-table .qty-field select:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.pk-root .shelf-table tbody td,
+.pk-root .shelf-table tbody th {
+  border-bottom: 1px solid var(--border);
+  border-right: 1px solid var(--border);
+  padding: 0;
+}
+
+.pk-root .shelf-table .row-id {
+  width: 1%;
+  white-space: nowrap;
+  padding: 6px 10px;
+  font-weight: 700;
+  text-align: left;
+  vertical-align: top;
+  color: var(--text-dim);
+  background: var(--surface-soft);
+  border-right: 1px solid var(--border);
+}
+
+.pk-root .shelf-table tbody tr.matched .row-id {
+  background: var(--hit);
+  color: var(--hit-dot);
+}
+
+/* 右クリックで選択中の引き出しの行 */
+.pk-root .shelf-table tbody tr.selected td,
+.pk-root .shelf-table tbody tr.selected .row-id {
+  background: var(--accent-soft);
+}
+
+.pk-root .shelf-table tbody tr.selected .row-id {
+  color: var(--accent);
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+
+.pk-root .shelf-table tbody tr.empty .row-id {
+  color: var(--border);
+  font-weight: 600;
+}
+
+/* IDボタン: ラベル見た目のまま、クリックで棚マスを選択／解除 */
+.pk-root .shelf-table .id-select {
+  border: none;
+  background: transparent;
+  padding: 2px 4px;
+  font: inherit;
+  font-weight: 700;
+  color: inherit;
+  cursor: pointer;
+  border-radius: 6px;
+}
+
+.pk-root .shelf-table .id-select:hover {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.pk-root .shelf-table .row-add {
+  margin-left: 6px;
+  padding: 0 6px;
+  font-size: 12px;
+  line-height: 1.4;
+  border-radius: 6px;
+}
+
+.pk-root .shelf-table td input {
+  width: 100%;
+  border: none;
+  background: transparent;
+  border-radius: 0;
+  padding: 7px 10px;
+  font-size: 13px;
+}
+
+.pk-root .shelf-table td input:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+  background: var(--surface);
+}
+
+/* 型式・品番セル: 値があるときホバーでコピーボタン */
+.pk-root .shelf-table .copy-input {
+  display: flex;
+  align-items: stretch;
+}
+
+.pk-root .shelf-table .copy-input input {
+  flex: 1;
+  min-width: 0;
+}
+
+.pk-root .shelf-table .copy-btn {
+  flex: 0 0 auto;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  color: var(--text-dim);
+  padding: 0 9px;
+  font-size: 14px;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.1s, color 0.1s;
+}
+
+.pk-root .shelf-table td:hover .copy-btn:not(:disabled),
+.pk-root .shelf-table .copy-btn:focus-visible {
+  opacity: 0.6;
+}
+
+.pk-root .shelf-table .copy-btn:not(:disabled):hover {
+  opacity: 1;
+  color: var(--accent);
+}
+
+.pk-root .shelf-table .copy-btn.copied {
+  opacity: 1;
+  color: var(--accent);
+}
+
+/* --- ドラッグ＆ドロップ（5.17） --- */
+/* 引き出し名・部品名セル: つかみ手＋入力を横並びに */
+.pk-root .shelf-table .drawer-name-cell,
+.pk-root .shelf-table .part-name-cell {
+  display: flex;
+  align-items: stretch;
+}
+
+.pk-root .shelf-table .drawer-name-cell > .drawer-name,
+.pk-root .shelf-table .part-name-cell > .copy-input {
+  flex: 1;
+  min-width: 0;
+}
+
+/* つかみ手（ドラッグ開始点） */
+.pk-root .drag-grip {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 3px;
+  font-size: 12px;
+  line-height: 1;
+  color: var(--text-dim);
+  opacity: 0.4;
+  cursor: grab;
+  user-select: none;
+}
+
+.pk-root .drag-grip:hover {
+  opacity: 1;
+  color: var(--accent);
+}
+
+.pk-root .drag-grip:active {
+  cursor: grabbing;
+}
+
+/* ドロップ先の引き出し（行）を強調 */
+.pk-root .shelf-table tbody tr.drag-over td,
+.pk-root .shelf-table tbody tr.drag-over th {
+  background: var(--accent-soft);
+}
+
+.pk-root .shelf-table tbody tr.drag-over .row-id {
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+
+/* 写真セル: サムネ or ＋プレースホルダ（クリックでファイル選択） */
+.pk-root .shelf-table .photo-cell {
+  white-space: nowrap;
+  padding: 4px 8px;
+  text-align: center;
+}
+
+.pk-root .shelf-table .photo-pick {
+  display: inline-grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 1.5px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface-soft);
+  cursor: pointer;
+  overflow: hidden;
+  vertical-align: middle;
+}
+
+.pk-root .shelf-table .photo-pick:hover {
+  border-color: var(--accent);
+}
+
+.pk-root .shelf-table .photo-pick img {
+  width: 32px;
+  height: 32px;
+  object-fit: cover;
+}
+
+.pk-root .shelf-table .photo-add {
+  color: var(--text-dim);
+  font-size: 16px;
+  line-height: 1;
+}
+
+.pk-root .shelf-table .photo-clear {
+  margin-left: 4px;
+  padding: 2px 6px;
+  font-size: 12px;
+  color: var(--danger);
+  border-color: #f0cfc9;
+  vertical-align: middle;
+}
+
+.pk-root .shelf-table .row-ops {
+  white-space: nowrap;
+  padding: 0 8px;
+  text-align: right;
+}
+
+.pk-root .shelf-table .row-ops button {
+  padding: 3px 8px;
+  font-size: 13px;
+}
+
+.pk-root .shelf-table .row-ops .del {
+  color: var(--danger);
+  border-color: #f0cfc9;
+}
+
+.pk-root .shelf-head button {
+  padding: 6px 14px;
+  font-size: 13px;
+}
+
+/* --- drawer grid / cells --- */
+.pk-root .shelf-grid {
+  justify-content: start;
+}
+
+.pk-root .drawer-cell {
+  position: relative;
+  overflow: hidden;
+  /* 大きさは格子のトラックで決まる（複数マス占有は span ぶん広がる, 5.4） */
+  width: 100%;
+  height: 100%;
+  min-width: 3.5rem;
+  min-height: 3.5rem;
+  padding: 0;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-soft);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition: transform 0.15s, border-color 0.15s, background 0.15s;
+}
+
+.pk-root .drawer-cell:hover {
+  border-color: var(--accent);
+  transform: scale(1.06);
+}
+
+.pk-root .drawer-cell .seq {
+  font-size: 13px;
+  line-height: 1;
+  color: var(--text-dim);
+  opacity: 0.7;
+}
+
+/* 中身のある引き出しは塗りと番号を強調 */
+.pk-root .drawer-cell.filled {
+  background: var(--filled);
+  border-color: #d8c0a3;
+}
+
+.pk-root .drawer-cell.filled .seq {
+  color: #6b4f2b;
+  opacity: 1;
+  font-weight: 700;
+}
+
+/* 右クリックで選択中のマス */
+.pk-root .drawer-cell.selected {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent);
+}
+
+/* ドラッグ中／ドロップ先のマス（5.17） */
+.pk-root .drawer-cell {
+  cursor: grab;
+}
+
+.pk-root .drawer-cell.dragging {
+  opacity: 0.4;
+}
+
+.pk-root .drawer-cell.drag-over {
+  border-color: var(--accent);
+  border-style: dashed;
+  background: var(--accent-soft);
+  transform: scale(1.06);
+}
+
+.pk-root .drawer-cell.highlight {
+  background: var(--hit);
+  border-color: var(--hit-border);
+}
+
+.pk-root .drawer-cell.highlight .seq {
+  color: var(--hit-dot);
+  opacity: 1;
+  font-weight: 700;
+}
+
+/* 写真付きの引き出し: 先頭の写真をマスいっぱいに表示し、番号は隅のバッジに（5.4） */
+.pk-root .drawer-cell .drawer-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.pk-root .drawer-cell.has-photo .seq {
+  position: absolute;
+  top: 2px;
+  left: 3px;
+  z-index: 1;
+  padding: 0 4px;
+  border-radius: 4px;
+  background: rgba(40, 30, 20, 0.62);
+  color: #fff;
+  opacity: 1;
+  font-weight: 700;
+}
+
+/* 複数マス占有の引き出し: 占有サイズ（列×行）を隅のバッジで示す（5.18） */
+.pk-root .drawer-cell .span-badge {
+  position: absolute;
+  bottom: 2px;
+  right: 3px;
+  z-index: 1;
+  padding: 0 4px;
+  border-radius: 4px;
+  background: rgba(40, 30, 20, 0.5);
+  color: #fff;
+  font-size: 10px;
+  line-height: 1.4;
+  font-weight: 700;
+}
+
+.pk-root .drawer-cell.spanning {
+  border-color: #d8c0a3;
+}
+
+/* --- 区画を編集（引き出しの結合・分割, 5.18） --- */
+.pk-root .shelf-grid-pane {
+  flex: 0 0 auto;
+}
+
+.pk-root .grid-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.pk-root .merge-toggle {
+  flex: 0 0 auto;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text-dim);
+  padding: 5px 14px;
+  font-size: 13px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+
+.pk-root .merge-toggle:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.pk-root .merge-toggle.on {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.pk-root .grid-hint {
+  color: var(--text-dim);
+  font-size: 12px;
+}
+
+/* 区画を編集モードのマス: ドラッグで範囲選択（入れ替え・選択は無効） */
+.pk-root .shelf-grid.merge-mode .drawer-cell {
+  cursor: cell;
+  user-select: none;
+}
+
+.pk-root .drawer-cell.merge-mode:hover {
+  transform: none;
+  border-color: var(--accent);
+}
+
+.pk-root .drawer-cell.region-active {
+  border-color: var(--accent);
+  border-style: dashed;
+  background: var(--accent-soft);
+}
+
+/* --- add shelf --- */
+.pk-root .add-shelf {
+  width: 100%;
+  padding: 16px;
+  border: 2px dashed var(--border);
+  background: transparent;
+  color: var(--text-dim);
+  border-radius: var(--radius);
+}
+
+.pk-root .add-shelf:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  transform: none;
+}
+
+.pk-root .app main > p {
+  color: var(--text-dim);
+  text-align: center;
+  padding: 24px 0;
+}
+
+/* --- modal --- */
+.pk-root .modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100; /* テーブルの sticky ヘッダー(z-index:1)より前面に */
+  background: rgba(59, 53, 46, 0.4);
+  display: grid;
+  place-items: center;
+  padding: 20px;
+}
+
+.pk-root .modal {
+  background: var(--surface);
+  padding: 24px;
+  border-radius: var(--radius);
+  max-width: 460px;
+  width: 100%;
+  max-height: 90vh;
+  overflow: auto;
+  box-shadow: var(--shadow);
+}
+
+.pk-root .modal header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.pk-root .modal header h2 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.pk-root .modal header button {
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border-radius: 50%;
+  font-size: 18px;
+  line-height: 1;
+}
+
+/* --- part list --- */
+.pk-root .part-list {
+  list-style: none;
+  margin: 0 0 16px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.pk-root .part-list li {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 12px 14px;
+  background: var(--surface-soft);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.pk-root .part-list li img {
+  border-radius: 8px;
+  object-fit: cover;
+}
+
+.pk-root .part-list li > span:first-of-type {
+  font-weight: 700;
+}
+
+.pk-root .part-list li > span:not(:first-of-type) {
+  font-size: 13px;
+  color: var(--text-dim);
+}
+
+.pk-root .part-list li button {
+  padding: 5px 12px;
+  font-size: 13px;
+}
+
+.pk-root .part-list li button:last-child {
+  margin-left: auto;
+}
+
+/* --- drawer view (read-only) --- */
+.pk-root .empty-note {
+  color: var(--text-dim);
+  text-align: center;
+  padding: 20px 0;
+}
+
+
+.pk-root .part-view-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.pk-root .part-view {
+  display: flex;
+  gap: 14px;
+  padding: 12px;
+  background: var(--surface-soft);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.pk-root .part-view-img {
+  width: 96px;
+  height: 96px;
+  flex: 0 0 auto;
+  object-fit: cover;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+}
+
+.pk-root .part-view-img.placeholder {
+  display: grid;
+  place-items: center;
+  font-size: 32px;
+  background: var(--surface);
+}
+
+.pk-root .part-view-body {
+  min-width: 0;
+}
+
+.pk-root .part-view-name {
+  margin: 0 0 8px;
+  font-weight: 700;
+  font-size: 16px;
+}
+
+.pk-root .part-view dl {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  font-size: 13px;
+}
+
+.pk-root .part-view .dl-row {
+  display: grid;
+  grid-template-columns: 4em 1fr;
+  gap: 12px;
+}
+
+.pk-root .part-view dt {
+  color: var(--text-dim);
+  font-weight: 600;
+}
+
+.pk-root .part-view dd {
+  margin: 0;
+}
+
+.pk-root .part-view dd.memo {
+  white-space: pre-wrap;
+}
+
+/* --- forms (part / shelf / move) --- */
+.pk-root .part-form,
+.pk-root .shelf-editor,
+.pk-root .move-dialog {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.pk-root .part-form label,
+.pk-root .shelf-editor label,
+.pk-root .move-dialog label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--text-dim);
+  font-weight: 600;
+}
+
+.pk-root .part-form img {
+  border-radius: var(--radius-sm);
+  align-self: start;
+}
+
+/* 引き出しの大きさ選択（小・中・大） */
+.pk-root .size-choice {
+  display: flex;
+  gap: 8px;
+}
+
+.pk-root .size-choice button {
+  flex: 1;
+  padding: 8px 0;
+  font-weight: 700;
+}
+
+.pk-root .size-choice button.selected {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+  box-shadow: var(--shadow-sm);
+}
+
+.pk-root .size-choice button.selected:hover {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+}
+
+.pk-root .custom-dims {
+  display: flex;
+  gap: 12px;
+}
+
+.pk-root .custom-dims label {
+  flex: 1;
+}
+
+.pk-root .shelf-editor .hint {
+  font-size: 12px;
+  color: var(--text-dim);
+  margin: -4px 0 0;
+}
+
+.pk-root .actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.pk-root .actions button[type="submit"],
+.pk-root .shelf-editor .actions button:first-child {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+  box-shadow: var(--shadow-sm);
+}
+
+.pk-root .actions button[type="submit"]:hover,
+.pk-root .shelf-editor .actions button:first-child:hover {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+}
+
+.pk-root .actions .danger {
+  margin-left: auto;
+  color: var(--danger);
+  border-color: #f0cfc9;
+}
+
+.pk-root .actions .danger:hover {
+  background: #fdecea;
+  border-color: var(--danger);
+}
+
+.pk-root .actions button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
