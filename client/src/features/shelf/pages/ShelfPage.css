@@ -36,9 +36,10 @@
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
 
-  /* 元アプリの #root 相当（中央寄せの読みやすい幅） */
+  /* 元アプリの #root 相当（中央寄せ）。
+     棚詳細の俯瞰グリッド＋一覧表が横スクロールなしで並ぶ広さ（7 レイアウト方針） */
   width: 100%;
-  max-width: 960px;
+  max-width: 1400px;
   margin: 0 auto;
 }
 
